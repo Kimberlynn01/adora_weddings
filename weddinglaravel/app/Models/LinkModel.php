@@ -4,24 +4,57 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 class LinkModel extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'link';
     protected $guarded = [];
 
+    protected static function boot()
+    {
+        parent::boot();
 
-        public function folder()
+        static::creating(function ($model) {
+            if (!$model->slug) {
+                $folderName = $model->folder->name ?? 'folder';
+
+                $baseSlug = Str::slug($folderName);
+                $random = Str::random(6);
+
+                $model->slug = strtolower($baseSlug . '-' . $random);
+            }
+        });
+
+       static::created(function ($model) {
+        $fullUrl = url('/url/' . $model->slug);
+        $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+            ->size(300)
+            ->generate($fullUrl);
+        $filename = 'qr_' . $model->id . '_' . time() . '.svg';
+        $path = public_path('qr/' . $filename);
+        file_put_contents($path, $qrSvg);
+        $model->generate_qr_code = $filename;
+        $model->save();
+    });
+
+
+    }
+
+
+
+    public function folder()
     {
         return $this->belongsTo(FolderModel::class, 'folder_id', 'id');
     }
 
-    public function users()
+    public function user()
     {
-        return $this->hasOne(User::class, 'user_id', 'id');
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
+
 
 
 }

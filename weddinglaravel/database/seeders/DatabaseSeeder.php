@@ -19,7 +19,11 @@ class DatabaseSeeder extends Seeder
         //     'email' => 'test@example.com',
         // ]);
         $this->call([
+            RoleGroupSeeder::class,
+            RolePermissionSeeder::class,
+            RoleGroupPermissionSeeder::class,
             UserSeeder::class,
+
         ]);
     }
 }

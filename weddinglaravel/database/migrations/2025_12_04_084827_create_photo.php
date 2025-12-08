@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('folder_id')->constrained('folder')->cascadeOnDelete();
             $table->string('file_path');
-            $table->string('drive_id_url');
-            $table->string('drive_file_url');
             $table->timestamps();
             $table->softDeletes();
         });

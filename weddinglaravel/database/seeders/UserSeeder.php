@@ -14,10 +14,24 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
-            'name' => 'Admin',
-            'email' => 'admin@gmail.com',
-            'password' => Hash::make('admin'),
-        ]);
+        $posts =[
+            [
+                'name_engaged' => NULL,
+                'name' => 'Admin',
+                'email' => 'admin@gmail.com',
+                'password' => Hash::make('admin'),
+                'role_group_id' => 1,
+
+            ],
+            [
+                'name_engaged' => 'Danudiraja & Alexandria',
+                'name' => 'Client',
+                'email' => 'client@gmail.com',
+                'password' => Hash::make('client'),
+                'role_group_id' => 2,
+
+            ],
+        ];
+        User::insert($posts);
     }
 }

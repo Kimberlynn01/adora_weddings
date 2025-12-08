@@ -15,9 +15,14 @@ class FolderModel extends Model
 
 
 
-    public function users()
+    public function admin()
     {
         return $this->hasOne(User::class, 'user_id', 'id');
+    }
+
+    public function client()
+    {
+        return $this->belongsTo(User::class, 'client_id', 'id');
     }
 
 
@@ -25,4 +30,12 @@ class FolderModel extends Model
     {
         return $this->hasMany(PhotoModel::class, 'folder_id', 'id');
     }
+
+    public function links()
+    {
+        return $this->hasMany(LinkModel::class, 'folder_id', 'id');
+    }
+
+
+
 }

@@ -34,27 +34,31 @@ class FolderController extends Controller
                    ->addColumn('action', function ($folder) {
                     $deleteUrl = route('manage.folder.destroy', $folder->id);
 
-                    // Tombol Edit yang memicu modal
+                    $editUrl = route('manage.folder.edit', $folder->id);
+
                     $editButton = '
-                        <button type="button"
-                                class="btn btn-info btn-sm edit-btn me-2"
-                                data-id="' . $folder->id . '"
-                                data-name="' . htmlspecialchars($folder->name) . '"
-                                data-bs-toggle="modal"
-                                data-bs-target="#editFolderModal">
+                        <a href="' . $editUrl . '"
+                            class="btn btn-info btn-sm me-2">
                             Edit
-                        </button>
+                        </a>
                     ';
 
-                    // Form Delete
-                    $deleteForm = '
-                        <form action="' . $deleteUrl . '" method="POST" onsubmit="return confirm(\'Are you sure you want to delete this folder?\');" class="d-inline">
-                            ' . csrf_field() . method_field('DELETE') . '
-                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                        </form>
-                    ';
+                    $actions = $editButton;
 
-                    return $editButton . $deleteForm; // Gabungkan tombol edit dan form delete
+                    if ($folder->deleted_at) {
+                        $actions .= '<button type="button" class="btn btn-danger btn-sm" disabled>Deleted</button>';
+                    } else {
+                        $deleteForm = '
+                            <form id="delete-form-' . $folder->id . '" action="' . $deleteUrl . '" method="POST" class="d-inline">
+                                ' . csrf_field() . method_field('DELETE') . '
+                                <button type="button" class="btn btn-danger btn-sm delete-folder-btn" data-id="' . $folder->id . '">Delete</button>
+                            </form>
+                        ';
+                        $actions .= $deleteForm;
+                    }
+
+
+                    return $actions;
                 })
                 ->rawColumns(['status','action'])
                 ->make(true);
