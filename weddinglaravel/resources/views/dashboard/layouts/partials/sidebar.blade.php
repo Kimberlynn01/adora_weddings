@@ -44,22 +44,22 @@
 
                             {{-- Menu Foto (Perlu Izin manage_photo) --}}
                             @if (Auth::user()->hasPermissionTo('upload_photo'))
-                                <li class="submenu-item {{ request()->is('manage/photo') ? 'active' : '' }}">
-                                    <a href="{{ route('manage.photo.index') }}">Upload Foto</a>
+                                <li class="submenu-item {{ request()->is('photo*') ? 'active' : '' }}">
+                                    <a href="{{ route('photo.index') }}">Upload Foto</a>
                                 </li>
                             @endif
 
                             {{-- Menu Folder (Perlu Izin manage_folder) --}}
                             @if (Auth::user()->hasPermissionTo('create_folder'))
-                                <li class="submenu-item {{ request()->is('manage/folder') ? 'active' : '' }}">
-                                    <a href="{{ route('manage.folder.index') }}">Create Folder</a>
+                                <li class="submenu-item {{ request()->is('folder/client*') ? 'active' : '' }}">
+                                    <a href="{{ route('folder.client.index') }}">Create Folder</a>
                                 </li>
                             @endif
 
                             {{-- Menu URL (Perlu Izin manage_url) --}}
                             @if (Auth::user()->hasPermissionTo('manage_qr_code'))
-                                <li class="submenu-item {{ request()->is('manage/url') ? 'active' : '' }}">
-                                    <a href="{{ route('manage.url.index') }}">QR Code</a>
+                                <li class="submenu-item {{ request()->is('manage/qrcode*') ? 'active' : '' }}">
+                                    <a href="{{ route('qrcode.index') }}">QR Code</a>
                                 </li>
                             @endif
 

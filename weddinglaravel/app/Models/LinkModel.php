@@ -29,16 +29,40 @@ class LinkModel extends Model
         });
 
        static::created(function ($model) {
-        $fullUrl = url('/url/' . $model->slug);
-        $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
-            ->size(300)
-            ->generate($fullUrl);
-        $filename = 'qr_' . $model->id . '_' . time() . '.svg';
-        $path = public_path('qr/' . $filename);
-        file_put_contents($path, $qrSvg);
-        $model->generate_qr_code = $filename;
-        $model->save();
-    });
+            $fullUrl = url('/url/' . $model->slug);
+            $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+                ->size(300)
+                ->generate($fullUrl);
+            $filename = 'qr_' . $model->id . '_' . time() . '.svg';
+            $path = public_path('qr/' . $filename);
+            file_put_contents($path, $qrSvg);
+            $model->generate_qr_code = $filename;
+            $model->save();
+        });
+
+        static::restoring(function ($model) {
+
+            if ($model->generate_qr_code) {
+                $oldFile = public_path('qr/' . $model->generate_qr_code);
+                if (file_exists($oldFile)) {
+                    unlink($oldFile);
+                }
+            }
+
+            $fullUrl = url('/url/' . $model->slug);
+
+            $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+                ->size(300)
+                ->generate($fullUrl);
+
+            $filename = 'qr_' . $model->id . '_' . time() . '.svg';
+            $path = public_path('qr/' . $filename);
+
+            file_put_contents($path, $qrSvg);
+
+            $model->generate_qr_code = $filename;
+        });
+
 
 
     }

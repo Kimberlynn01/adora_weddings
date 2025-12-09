@@ -56,6 +56,18 @@ class RolePermissionSeeder extends Seeder
                 'name' => 'Manage Roles',
                 'slug' => 'manage_roles',
             ],
+
+            // ChatBOT
+            // Admin
+            [
+                'name' => 'Manage Chat Bot',
+                'slug' => 'manage_chatbot',
+            ],
+            // Client
+            [
+                'name' => 'Setting Chat Bot',
+                'slug' => 'setting_chatbot',
+            ],
         ];
 
         DB::table('role_permission')->insert($posts);

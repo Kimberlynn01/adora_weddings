@@ -12,7 +12,7 @@ class GalleryController extends Controller
     public function data(Request $request)
     {
         if ($request->ajax()) {
-            $query = GalleryModel::query();
+            $query = GalleryModel::withTrashed()->get();
 
             return DataTables::of($query)
                 ->addIndexColumn()
@@ -23,11 +23,23 @@ class GalleryController extends Controller
                     return $gallery->descrtiption ?? '<span class="text-muted">Tidak ada deskripsi</span>';
                 })
                 ->addColumn('image', function ($gallery) {
-                    $url = asset('storage/' . $gallery->image_path);
-                    return "<img src='{$url}' class='img-thumbnail preview-photo' style='width:100px;height:60px;object-fit:cover;cursor:pointer;' data-photo='{$url}'>";
+                    $filePath = public_path('storage/' . $gallery->image_path);
 
-                })
-                ->addColumn('action', function ($gallery) {
+                    if (!file_exists($filePath)) {
+                        $url = asset('asset/img/404.jpeg');
+                    } else {
+                        $url = asset('storage/' . $gallery->image_path);
+                    }
+
+                    return "<img src='{$url}' class='img-thumbnail preview-photo'
+                            style='width:100px;height:60px;object-fit:cover;cursor:pointer;'
+                            data-photo='{$url}'>";
+                })->addColumn('status', function ($gallery) {
+                    if ($gallery->deleted_at) {
+                        return '<span class="badge bg-warning">Deleted</span>';
+                    }
+                    return '<span class="badge bg-success">Active</span>';
+                })->addColumn('action', function ($gallery) {
                     $editUrl = route('manage.gallery.edit', $gallery->id);
                     $deleteUrl = route('manage.gallery.destroy', $gallery->id);
 
@@ -39,7 +51,7 @@ class GalleryController extends Controller
                         </form>
                     ';
                 })
-                ->rawColumns(['description', 'image', 'action'])
+                ->rawColumns(['description', 'image', 'action', 'status'])
                 ->make(true);
         }
 

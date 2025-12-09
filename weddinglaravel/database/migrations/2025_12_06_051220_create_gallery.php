@@ -18,6 +18,7 @@ return new class extends Migration
             $table->text('slug');
             $table->text('image_path');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

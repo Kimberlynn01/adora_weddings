@@ -36,6 +36,7 @@
                         <th>Title</th>
                         <th>Description</th>
                         <th>Image</th>
+                        <th>Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -85,6 +86,12 @@
                     {
                         data: 'image',
                         name: 'image',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'status',
+                        name: 'status',
                         orderable: false,
                         searchable: false
                     },

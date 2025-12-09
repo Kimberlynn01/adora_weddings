@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\FolderController as ApiFolderController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -22,3 +23,4 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 
 Route::get('/folder/data', [ApiFolderController::class, 'data']);
+Route::get('client-weekly', [DashboardController::class, 'clientWeekly'])->name('api.client.weekly');

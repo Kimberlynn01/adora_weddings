@@ -16,7 +16,7 @@ class UsersController extends Controller
 
     public function create()
     {
-        $roles = RoleGroupModel::withTrashed()->get();
+        $roles = RoleGroupModel::all();
         return view('dashboard.user.create', compact('roles'));
     }
 
@@ -36,7 +36,7 @@ class UsersController extends Controller
             "role_group_id"  => $request->role_group_id,
         ]);
 
-        return redirect()->route('manage.user.index')
+        return redirect()->route('manage.users.index')
             ->with('success', 'Berhasil membuat user baru');
     }
 

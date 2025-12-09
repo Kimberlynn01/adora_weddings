@@ -49,6 +49,18 @@
                                         </div>
                                     </div>
 
+                                    <div class="col-md-12 col-12 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="send_wa" value="1"
+                                                id="send_wa">
+
+                                            <label class="form-check-label" for="send_wa">
+                                                Kirim QR
+                                            </label>
+                                        </div>
+                                    </div>
+
+
                                     <div class="col-12 d-flex justify-content-end">
                                         <button type="submit" class="btn btn-primary me-1 mb-1">Generate QR Code</button>
                                         <a href="{{ route('manage.url.index') }}"

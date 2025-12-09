@@ -15,7 +15,7 @@ class FolderController extends Controller
         return view('dashboard.folder.read');
     }
 
-public function create()
+    public function create()
     {
         $clients = User::where('role_group_id', 2)->get();
 
@@ -25,14 +25,13 @@ public function create()
     public function store(Request $request)
     {
         $request->validate([
-            'client_id' => 'required|exists:users,id',
+            'user_id' => 'required|exists:users,id',
             'name' => 'required|string|max:255',
             'visibility' => 'required|in:public,private',
         ]);
 
         FolderModel::create([
             'user_id' => Auth::id(),
-            'client_id' => $request->client_id,
             'name' => $request->name,
             'visibility' => $request->visibility,
         ]);
@@ -63,7 +62,6 @@ public function create()
             'name' => 'required',
             'user_id' => 'required|exists:users,id',
             'visibility' => ['required', Rule::in(['public', 'private'])],
-            'client_id' => 'required|exists:users,id',
         ]);
 
         $oldVisibility = $folder->visibility;
@@ -72,7 +70,6 @@ public function create()
             'name' => $request->name,
             'user_id' => $request->user_id,
             'visibility' => $request->visibility,
-            'client_id' => $request->client_id,
         ]);
 
         $photos = $folder->photos()->withTrashed()->get();

@@ -33,10 +33,18 @@ class URLController extends Controller
                 })->addColumn('folder_name', function ($item) {
                     return $item->folder->name ?? '-';
                 })->addColumn('qr', function ($item) {
-                   if ($item->generate_qr_code) {
-        return '<img src="' . asset('qr/' . $item->generate_qr_code) . '" width="50">';
-    }
-    return '-';
+                    if ($item->generate_qr_code) {
+
+                            $qrPath = public_path('qr/' . $item->generate_qr_code);
+
+                            if (!file_exists($qrPath)) {
+                                return '<img src="' . asset('asset/img/404.jpeg') . '" width="50">';
+                            }
+
+                            return '<img src="' . asset('qr/' . $item->generate_qr_code) . '" width="50">';
+                        }
+
+                    return '<img src="' . asset('asset/img/404.jpeg') . '" width="50">';
                 })->addColumn('status', function ($item) {
                     if ($item->deleted_at) {
                         return '<span class="badge bg-warning">Deleted</span>';

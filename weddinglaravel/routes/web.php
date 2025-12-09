@@ -12,9 +12,11 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\API\PhotoController as ApiPhotoController;
 use App\Http\Controllers\API\URLController as ApiURLController;
 use App\Http\Controllers\API\UsersController as ApiUserController;
+use App\Http\Controllers\Client\FolderController as ClientFolderController;
 use App\Http\Controllers\Client\PhotoController as ClientPhotoController;
 use App\Http\Controllers\Client\QrCodeController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProvidePhotoController;
 use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\UsersController;
@@ -58,9 +60,7 @@ Route::middleware(['auth'])->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        return view('dashboard.index');
-    })->name('dashboard');
+    Route::get('/dashboard',[DashboardController::class, 'index'])->name('dashboard');
 
 });
 
@@ -169,6 +169,7 @@ Route::middleware(['auth' , 'role:client'])->group(function () {
     // Manage QR Code
     Route::prefix('/qrcode')->name('qrcode.')->group(function () {
         Route::get('/', [QrCodeController::class, 'index'])->name("index");
+        Route::get('/data', [QrCodeController::class, 'data'])->name("data");
         Route::get('/create', [QrCodeController::class, 'create'])->name("create");
         Route::post('/store', [QrCodeController::class, 'store'])->name("store");
         Route::get('/edit/{photo}', [QrCodeController::class, 'edit'])->name("edit");
@@ -178,11 +179,24 @@ Route::middleware(['auth' , 'role:client'])->group(function () {
 
     // Manage Folder
     Route::prefix('/folder/client')->name('folder.client.')->group(function () {
-        Route::get('/', [QrCodeController::class, 'index'])->name("index");
-        Route::get('/create', [QrCodeController::class, 'create'])->name("create");
-        Route::post('/store', [QrCodeController::class, 'store'])->name("store");
-        Route::get('/edit/{photo}', [QrCodeController::class, 'edit'])->name("edit");
-        Route::put('/{photo}', [QrCodeController::class, 'update'])->name("update");
-        Route::delete('/destroy/{photo}', [QrCodeController::class, 'destroy'])->name("destroy");
+        Route::get('/', [ClientFolderController::class, 'index'])->name("index");
+        Route::get('/data', [ClientFolderController::class, 'data'])->name("data");
+        Route::get('/create', [ClientFolderController::class, 'create'])->name("create");
+        Route::post('/store', [ClientFolderController::class, 'store'])->name("store");
+        Route::get('/edit/{photo}', [ClientFolderController::class, 'edit'])->name("edit");
+        Route::put('/{photo}', [ClientFolderController::class, 'update'])->name("update");
+        Route::delete('/destroy/{photo}', [ClientFolderController::class, 'destroy'])->name("destroy");
+    });
+
+    
+    // Manage Folder
+    Route::prefix('/folder/client')->name('folder.client.')->group(function () {
+        Route::get('/', [ClientFolderController::class, 'index'])->name("index");
+        Route::get('/data', [ClientFolderController::class, 'data'])->name("data");
+        Route::get('/create', [ClientFolderController::class, 'create'])->name("create");
+        Route::post('/store', [ClientFolderController::class, 'store'])->name("store");
+        Route::get('/edit/{photo}', [ClientFolderController::class, 'edit'])->name("edit");
+        Route::put('/{photo}', [ClientFolderController::class, 'update'])->name("update");
+        Route::delete('/destroy/{photo}', [ClientFolderController::class, 'destroy'])->name("destroy");
     });
 });

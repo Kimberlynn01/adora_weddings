@@ -19,6 +19,7 @@ class UserSeeder extends Seeder
                 'name_engaged' => NULL,
                 'name' => 'Admin',
                 'email' => 'admin@gmail.com',
+                'phone' => '6289523060189',
                 'password' => Hash::make('admin'),
                 'role_group_id' => 1,
 
@@ -27,7 +28,17 @@ class UserSeeder extends Seeder
                 'name_engaged' => 'Danudiraja & Alexandria',
                 'name' => 'Client',
                 'email' => 'client@gmail.com',
+                'phone' => '6289523060189',
                 'password' => Hash::make('client'),
+                'role_group_id' => 2,
+
+            ],
+            [
+                'name_engaged' => 'Alexandria & Danudiraja',
+                'name' => 'Client2',
+                'email' => 'client2@gmail.com',
+                'phone' => '6289523060189',
+                'password' => Hash::make('client2'),
                 'role_group_id' => 2,
 
             ],

@@ -28,20 +28,20 @@
                                     <div class="col-md-6 col-12">
                                         <div class="form-group">
                                             <label for="client-id-column">Client Name</label>
-                                            <select name="client_id" id="client-id-column"
-                                                class="form-control @error('client_id') is-invalid @enderror" required>
+                                            <select name="user_id" id="client-id-column"
+                                                class="form-control @error('user_id') is-invalid @enderror" required>
                                                 {{-- Pastikan placeholder dinonaktifkan jika ada old value --}}
-                                                <option value="" disabled {{ !old('client_id') ? 'selected' : '' }}>
+                                                <option value="" disabled {{ !old('user_id') ? 'selected' : '' }}>
                                                     Pilih Client</option>
                                                 @foreach ($clients as $client)
                                                     <option value="{{ $client->id }}"
                                                         data-name-engaged="{{ $client->name_engaged }}"
-                                                        {{ old('client_id') == $client->id ? 'selected' : '' }}>
+                                                        {{ old('user_id') == $client->id ? 'selected' : '' }}>
                                                         {{ $client->name_engaged }} ({{ $client->email }})
                                                     </option>
                                                 @endforeach
                                             </select>
-                                            @error('client_id')
+                                            @error('user_id')
                                                 <div class="invalid-feedback">
                                                     {{ $message }}
                                                 </div>

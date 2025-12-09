@@ -103,7 +103,8 @@
 
                             <div class="d-flex mb-5 align-items-center">
 
-                                <span class="ms-auto"><a href="#!" class="forgot-pass text-body">Don't Have
+                                <span class="ms-auto"><a href="{{ route('client.register') }}"
+                                        class="forgot-pass text-body">Don't Have
                                         Account?</a></span>
                             </div>
 
