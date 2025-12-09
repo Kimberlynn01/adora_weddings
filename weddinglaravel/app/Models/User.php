@@ -46,12 +46,23 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
+    protected static function booted()
+    {
+        static::created(function ($user) {
+
+            ChatBotModel::create([
+                'user_id' => $user->id,
+                'message' => "Halo {$user->name}, QR kamu sudah dibuat!\n\n{url}"
+            ]);
+        });
+    }
+
+
     public function createdFolders()
     {
         return $this->hasMany(FolderModel::class, 'user_id', 'id');
     }
 
-    // Relasi ke folder di mana user ini menjadi client (sebagai client_id)
     public function assignedFolders()
     {
         return $this->hasMany(FolderModel::class, 'client_id', 'id');
@@ -67,4 +78,6 @@ class User extends Authenticatable
     {
         return $this->roleGroup->permissions()->where('slug', $permissionName)->exists();
     }
+
+
 }

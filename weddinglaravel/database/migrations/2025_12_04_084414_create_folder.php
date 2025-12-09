@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('folder', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('client_id')->constrained('users')->cascadeOnDelete();
             $table->string('name');
             $table->enum('visibility', ['private', 'public'])->default('private');
             $table->timestamps();

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('folder_id')->constrained('folder')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('client_id')->constrained('users')->cascadeOnDelete();
             $table->string('slug')->unique();
             $table->boolean('send_wa')->default(0);
             $table->string('generate_qr_code')->nullable();

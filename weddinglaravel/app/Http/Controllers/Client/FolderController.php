@@ -93,6 +93,7 @@ class FolderController extends Controller
 
         FolderModel::create([
             'user_id'    => Auth::id(),
+            'client_id'    => Auth::id(),
             'name'       => $request->name,
             'visibility' => $request->visibility,
         ]);

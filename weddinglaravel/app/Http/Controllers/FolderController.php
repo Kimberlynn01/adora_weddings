@@ -25,13 +25,14 @@ class FolderController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'user_id' => 'required|exists:users,id',
+            'client_id' => 'required|exists:users,id',
             'name' => 'required|string|max:255',
             'visibility' => 'required|in:public,private',
         ]);
 
         FolderModel::create([
             'user_id' => Auth::id(),
+            'client_id' => $request->client_id,
             'name' => $request->name,
             'visibility' => $request->visibility,
         ]);
@@ -55,6 +56,13 @@ class FolderController extends Controller
 
         if ($folder->trashed()) {
             $folder->restore();
+
+
+
+            $links = $folder->links()->withTrashed()->get();
+            foreach ($links as $link) {
+                if ($link->trashed()) $link->restore();
+            }
             return redirect()->route('manage.folder.index')->with('success', 'Folder berhasil di-restore.');
         }
 
@@ -68,7 +76,6 @@ class FolderController extends Controller
 
         $folder->update([
             'name' => $request->name,
-            'user_id' => $request->user_id,
             'visibility' => $request->visibility,
         ]);
 
@@ -119,20 +126,34 @@ class FolderController extends Controller
                 \Storage::disk('public')->delete($photo->file_path);
             }
 
-            $photo->forceDelete();
+            $photo->delete();
         }
+
+
+        $links = $folder->links()->withTrashed()->get();
+
+        foreach ($links as $link) {
+
+            if ($link->generate_qr_code && file_exists(public_path('qr/' . $link->generate_qr_code))) {
+                unlink(public_path('qr/' . $link->generate_qr_code));
+            }
+
+            $link->delete();
+        }
+
 
         $deleted = $folder->delete();
 
         if ($deleted) {
             return redirect()
                 ->route('manage.folder.index')
-                ->with('success', 'Folder dan semua foto berhasil dihapus.');
+                ->with('success', 'Folder, semua foto, dan semua link berhasil dihapus.');
         }
 
         return redirect()
             ->route('manage.folder.index')
             ->with('error', 'Gagal menghapus folder.');
     }
+
 
 }

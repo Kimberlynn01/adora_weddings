@@ -113,12 +113,18 @@
                         orderable: false,
                         searchable: false,
                         render: function(data, type, row) {
-                            if (data == 'admin') {
-                                return '<span class="badge bg-warning">Admin</span>';
-                            } else {
-                                return '<span class="badge bg-info">Client</span>';
+                            let badgeClass = 'bg-secondary';
+
+                            const badgeMap = {
+                                'admin': 'bg-warning',
+                                'client': 'bg-info'
+                            };
+
+                            if (badgeMap[data]) {
+                                badgeClass = badgeMap[data];
                             }
-                            return data;
+
+                            return `<span class="badge ${badgeClass}">${data.charAt(0).toUpperCase() + data.slice(1)}</span>`;
                         }
                     },
                     {

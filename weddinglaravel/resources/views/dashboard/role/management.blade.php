@@ -10,7 +10,7 @@
 
 @section('content')
     <div class="container">
-        <h1 class="mb-4">Pengelolaan Group & Permission</h1>
+        <h1 class="mb-4">Pengelolaan Group </h1>
         <a href="{{ route('manage.roles.index') }}" class="btn btn-secondary mb-4 ">
             Back
         </a>
@@ -60,40 +60,6 @@
             </div>
         </div>
 
-        <div class="card mb-4">
-            <div class="card-header bg-transparent text-white">
-                <h3>Permissions</h3>
-            </div>
-            <div class="card-body">
-                <h4>Tambah Permission Baru</h4>
-                <form action="{{ route('manage.roles.permission') }}" method="POST" class="d-flex mb-4">
-                    @csrf
-                    <input type="text" name="name" class="form-control me-2"
-                        placeholder="Nama Permission (ex: Manage Users)" required>
-                    <button type="submit" class="btn btn-primary">Tambah</button>
-                </form>
-                <hr>
-                <h4>Daftar Permissions</h4>
-                <ul class="list-group">
-                    @forelse ($permissions as $permission)
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>
-                                {{ $permission->name }} <span
-                                    class="badge bg-dark rounded-pill">{{ $permission->slug }}</span>
-                            </span>
 
-                            <form action="{{ route('manage.roles.permission.destroy', $permission->id) }}" method="POST"
-                                onsubmit="return confirm('Apakah Anda yakin ingin menghapus Permission {{ $permission->name }}?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                            </form>
-                        </li>
-                    @empty
-                        <li class="list-group-item text-muted">Belum ada Permission.</li>
-                    @endforelse
-                </ul>
-            </div>
-        </div>
     </div>
 @endsection

@@ -102,36 +102,50 @@ class QrCodeController extends Controller
 
         $user = Auth::user();
 
+        $folder = FolderModel::findOrFail($request->folder_id);
+
         $link = LinkModel::create([
-            'folder_id'         => $request->folder_id,
-            'user_id'           => $user->id,
-            'send_wa'           => $request->send_wa ?? 0,
+            'folder_id' => $folder->id,
+            'user_id'   => $user->id,
+            'client_id' => $user->id,
+            'send_wa'   => $request->send_wa ?? 0,
         ]);
 
         $fullUrl = url("/url/" . $link->slug);
 
         if ($link->send_wa == 1) {
-
-           $phone = $user->phone;
-
+            $phone = $user->phone;
             $qrPath = public_path('qr/' . $link->generate_qr_code);
 
-            $fullUrl = url("/url/" . $link->slug);
+            $chatbot = \App\Models\ChatBotModel::where('user_id', $folder->user_id)->first();
+            $caption = $chatbot
+                ? str_replace(['{name}', '{url}'], [$user->name, $fullUrl], $chatbot->message)
+                : "Halo {$user->name}, QR kamu sudah dibuat!\n\n{$fullUrl}";
 
-            Http::attach(
+            $response = Http::attach(
                 'file',
                 file_get_contents($qrPath),
                 $link->generate_qr_code
             )->post('http://localhost:3000/send-message-image', [
-                'number' => $phone,
-                'caption' => "Halo {$user->name}, QR kamu sudah dibuat!\n\n{$fullUrl}"
+                'user_id' => $user->id,
+                'number'  => $phone,
+                'caption' => $caption,
+            ]);
+
+            \Log::info('Response Node WA', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'link_id' => $link->id,
+                'user_id' => $user->id,
             ]);
         }
 
         return redirect()
             ->route('qrcode.index')
-            ->with('success', 'QR Berhasil diupload.');
+            ->with('success', 'QR berhasil dibuat dan dikirim (jika WA aktif).');
     }
+
+
 
 
 

@@ -8,7 +8,6 @@
 @endsection
 
 @section('content')
-    {{-- Notifikasi Umum & Validasi --}}
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
@@ -45,13 +44,12 @@
                                 <input type="hidden" name="user_id" value="{{ $folder->user_id }}">
                                 <div class="row">
 
-                                    {{-- Field untuk Pilih Client --}}
                                     <div class="col-md-6 col-12">
                                         <div class="form-group">
                                             <label for="client-id-column">Client Name</label>
                                             <select name="client_id" id="client-id-column"
                                                 class="form-control @error('client_id') is-invalid @enderror" required
-                                                {{-- 🚨 NONAKTIFKAN JIKA DELETED --}} {{ $folder->trashed() ? 'disabled' : '' }}>
+                                                disabled {{ $folder->trashed() ? 'disabled' : '' }}>
 
                                                 <option value="" disabled>Pilih Client</option>
                                                 @foreach ($clients as $client)
@@ -62,7 +60,6 @@
                                                     </option>
                                                 @endforeach
                                             </select>
-                                            {{-- 🚨 Tambahkan input hidden jika disabled agar nilai tetap terkirim --}}
                                             @if ($folder->trashed())
                                                 <input type="hidden" name="client_id" value="{{ $folder->client_id }}">
                                             @endif
@@ -72,13 +69,12 @@
                                         </div>
                                     </div>
 
-                                    {{-- Field untuk Status --}}
                                     <div class="col-md-6 col-12">
                                         <div class="form-group">
                                             <label for="status-column">Visibility</label>
                                             <select name="visibility" id="status-column"
                                                 class="form-control @error('visibility') is-invalid @enderror" required
-                                                {{-- 🚨 NONAKTIFKAN JIKA DELETED --}} {{ $folder->trashed() ? 'disabled' : '' }}>
+                                                {{ $folder->trashed() ? 'disabled' : '' }}>
 
                                                 <option value="private"
                                                     {{ old('visibility', $folder->visibility) == 'private' ? 'selected' : '' }}>
@@ -89,7 +85,6 @@
                                                     Public
                                                 </option>
                                             </select>
-                                            {{-- 🚨 Tambahkan input hidden jika disabled --}}
                                             @if ($folder->trashed())
                                                 <input type="hidden" name="visibility" value="{{ $folder->visibility }}">
                                             @endif
@@ -99,17 +94,15 @@
                                         </div>
                                     </div>
 
-                                    {{-- Field untuk Nama Folder --}}
                                     <div class="col-12">
                                         <div class="form-group">
                                             <label for="folder-name-column">Folder Name</label>
                                             <input type="text" id="folder-name-column"
                                                 class="form-control @error('name') is-invalid @enderror"
                                                 placeholder="Nama Client akan diisi otomatis" name="name"
-                                                value="{{ old('name', $folder->name) }}" {{-- 🚨 NONAKTIFKAN JIKA DELETED --}}
+                                                value="{{ old('name', $folder->name) }}"
                                                 {{ $folder->trashed() ? 'disabled' : '' }}>
 
-                                            {{-- 🚨 Tambahkan input hidden jika disabled --}}
                                             @if ($folder->trashed())
                                                 <input type="hidden" name="name" value="{{ $folder->name }}">
                                             @endif
@@ -121,7 +114,6 @@
 
 
                                     <div class="col-12 d-flex justify-content-end">
-                                        {{-- 🚨 UBAH TOMBOL BERDASARKAN STATUS SOFT DELETE --}}
                                         @if ($folder->trashed())
                                             <button type="submit" class="btn btn-success me-1 mb-1">Restore Folder</button>
                                         @else
@@ -140,5 +132,3 @@
         </div>
     </section>
 @endsection
-
-{{-- ... (kode scripts) ... --}}

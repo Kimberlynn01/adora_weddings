@@ -12,10 +12,13 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\API\PhotoController as ApiPhotoController;
 use App\Http\Controllers\API\URLController as ApiURLController;
 use App\Http\Controllers\API\UsersController as ApiUserController;
+use App\Http\Controllers\ChatBotController;
+use App\Http\Controllers\API\ChatBotController as ApiChatBotController;
 use App\Http\Controllers\Client\FolderController as ClientFolderController;
 use App\Http\Controllers\Client\PhotoController as ClientPhotoController;
 use App\Http\Controllers\Client\QrCodeController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ConnectController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProvidePhotoController;
 use App\Http\Controllers\RolePermissionController;
@@ -61,6 +64,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard',[DashboardController::class, 'index'])->name('dashboard');
+
+    // Whatsapp
+    Route::prefix('connect')->name('connect.')->group(function() {
+        Route::get('/',[ConnectController::class, 'index'])->name('index');
+    });
 
 });
 
@@ -145,11 +153,24 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
             Route::put('/assign', [RolePermissionController::class, 'assign'])->name('assign');
         });
 
+        // Chat Bot Manage
+        Route::prefix('chatbot')->name('chatbot.')->group(function() {
+            Route::get('/', [ChatBotController::class, 'index'])->name('index');
+            Route::get('/data', [ApiChatBotController::class, 'data'])->name('data');
+            Route::get('/create', [ChatBotController::class, 'create'])->name('create');
+            Route::post('/store', [ChatBotController::class, 'store'])->name('store');
+            Route::get('/edit/{chatbot}', [ChatBotController::class, 'edit'])->name('edit');
+            Route::put('/{chatbot}', [ChatBotController::class, 'update'])->name('update');
+            Route::delete('/destroy/{chatbot}', [ChatBotController::class, 'destroy'])->name('destroy');
+            Route::put('/{chatbot}/restore', [ChatBotController::class, 'restore'])->name('restore');
+        });
+
+
     });
 });
 
 
-// F
+
 
 
 // Middleware Client
@@ -188,7 +209,7 @@ Route::middleware(['auth' , 'role:client'])->group(function () {
         Route::delete('/destroy/{photo}', [ClientFolderController::class, 'destroy'])->name("destroy");
     });
 
-    
+
     // Manage Folder
     Route::prefix('/folder/client')->name('folder.client.')->group(function () {
         Route::get('/', [ClientFolderController::class, 'index'])->name("index");

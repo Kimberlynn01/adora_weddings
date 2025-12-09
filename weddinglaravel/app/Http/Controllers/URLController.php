@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ChatBotModel;
 use App\Models\FolderModel;
 use App\Models\LinkModel;
 use Illuminate\Http\Request;
@@ -29,38 +30,57 @@ class URLController extends Controller
             'folder_id' => 'required|exists:folder,id',
         ]);
 
-        $user = Auth::user();
+        $folder = FolderModel::with('client')->findOrFail($request->folder_id);
+
+        $client = $folder->client;
+        if (!$client) {
+            return redirect()->back()->with('error', 'Client tidak ditemukan untuk folder ini.');
+        }
 
         $link = LinkModel::create([
-            'folder_id'         => $request->folder_id,
-            'user_id'           => $user->id,
-            'send_wa'           => $request->send_wa ?? 0,
+            'folder_id' => $folder->id,
+            'user_id'   => $folder->user_id,
+            'client_id' => $client->id,
+            'send_wa'   => $request->send_wa ?? 0,
         ]);
 
         $fullUrl = url("/url/" . $link->slug);
 
         if ($link->send_wa == 1) {
-
-           $phone = $user->phone;
-
+            $phone = $client->phone;
             $qrPath = public_path('qr/' . $link->generate_qr_code);
 
-            $fullUrl = url("/url/" . $link->slug);
+            $chatbot = ChatBotModel::where('user_id', $folder->user_id)->first();
+            $caption = str_replace(['{name}', '{url}'], [$client->name_engaged, $fullUrl], $chatbot->message);
+
+            \Log::info('Mengirim QR ke client via WA admin', [
+                'user_id_sent_to_nodejs' => $folder->user_id,
+                'client_id' => $client->id,
+                'client_name' => $client->name_engaged,
+                'phone' => $phone,
+                'link_slug' => $link->slug,
+                'qr_file' => $link->generate_qr_code,
+                'caption' => $caption,
+            ]);
 
             Http::attach(
                 'file',
                 file_get_contents($qrPath),
                 $link->generate_qr_code
             )->post('http://localhost:3000/send-message-image', [
-                'number' => $phone,
-                'caption' => "Halo {$user->name}, QR kamu sudah dibuat!\n\n{$fullUrl}"
+                'user_id' => $folder->user_id,
+                'number'  => $phone,
+                'caption' => $caption,
             ]);
         }
 
         return redirect()
             ->route('manage.url.index')
-            ->with('success', 'URL created automatically!');
+            ->with('success', 'URL berhasil dibuat dan QR dikirim ke client!');
     }
+
+
+
 
 
 

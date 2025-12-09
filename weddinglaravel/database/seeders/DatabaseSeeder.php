@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             RoleGroupPermissionSeeder::class,
             UserSeeder::class,
-
+            ChatBotSeeder::class,
         ]);
     }
 }
