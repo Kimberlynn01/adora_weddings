@@ -68,6 +68,20 @@ class RolePermissionSeeder extends Seeder
                 'name' => 'Setting Chat Bot',
                 'slug' => 'setting_chatbot',
             ],
+
+            [
+                'name' => 'Dashboard',
+                'slug' => 'dashboard'
+            ],
+            [
+                'name' => 'Dashboard Client',
+                'slug' => 'dashboard_client'
+            ],
+            [
+                'name' => 'Manage Video',
+                'slug' => 'manage_video'
+            ],
+
         ];
 
         DB::table('role_permission')->insert($posts);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FolderModel;
 use App\Models\LinkModel;
+use App\Models\PackageModel;
 use App\Models\PhotoModel;
 use App\Models\User;
 use Carbon\Carbon;
@@ -15,35 +16,44 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $userRoleId = $user->role_group_id;
-
-        $CLIENT_ROLE_ID = 2;
-
-        if ($userRoleId == $CLIENT_ROLE_ID) {
-
-            $clientId = $user->id;
-
-            $totalFoldersClient = FolderModel::where('user_id', $clientId)->count();
-
-            $clientFolderIds = FolderModel::where('user_id', $clientId)->pluck('id');
-            $totalPhotosClient = PhotoModel::whereIn('folder_id', $clientFolderIds)->count();
-
-            $clientLinks = LinkModel::whereIn('folder_id', $clientFolderIds)
-                                    ->with('folder')
-                                    ->orderBy('created_at', 'desc')
-                                    ->get();
+        $CLIENT_PERMISSION = 'dashboard_client';
 
 
-            return view('dashboard.client.index', compact(
-                'totalFoldersClient',
-                'totalPhotosClient',
-                'clientLinks'
-            ));
+        if ($user->hasPermissionTo($CLIENT_PERMISSION)) {
+            $packages = PackageModel::orderBy('id')->get();
+
+            $folders = FolderModel::where('user_id', Auth::id())
+            ->with([
+                'photos' => function ($q) {
+                    $q->orderBy('id', 'asc');
+                }
+            ])
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($folder) {
+
+                $cover = $folder->photos->first();
+                $coverUrl = $cover
+                    ? asset('storage/photos/' . $cover->filename)
+                    : asset('asset/img/404.jpeg');
+
+                return (object)[
+                    'id'       => $folder->id,
+                    'name'     => $folder->name,
+                    'date'     => $folder->date_event,
+                    'date_end'     => $folder->date_event_end,
+                    'cover'    => $coverUrl,
+                    'thumbnail'=> $folder->thumbnail,
+                    'code'     => $folder->public_code,
+                ];
+            });
+
+            return view('dashboard.client.index', compact('folders', 'packages', 'user'));
 
         } else {
-            $totalClients = User::where('role_group_id', $CLIENT_ROLE_ID)->count();
+            $totalClients = User::where('role_group_id', 1)->count();
             $sevenDaysAgo = Carbon::now()->subDays(7);
-            $newClients = User::where('role_group_id', $CLIENT_ROLE_ID)
+            $newClients = User::where('role_group_id', 1)
                               ->where('created_at', '>=', $sevenDaysAgo)
                               ->count();
 
@@ -51,7 +61,7 @@ class DashboardController extends Controller
             $totalPhotos = PhotoModel::count();
             $totalLinks = LinkModel::count();
 
-            $recentClients = User::where('role_group_id', $CLIENT_ROLE_ID)
+            $recentClients = User::where('role_group_id', 1)
                                  ->orderBy('created_at', 'desc')
                                  ->take(5)
                                  ->get();

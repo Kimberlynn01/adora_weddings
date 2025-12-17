@@ -17,7 +17,6 @@ class UserSeeder extends Seeder
         $posts =[
             // Akun Admin
             [
-                'name_engaged' => NULL,
                 'name' => 'Admin',
                 'email' => 'admin@gmail.com',
                 'phone' => '628975363100',
@@ -26,7 +25,6 @@ class UserSeeder extends Seeder
 
             ],
             [
-                'name_engaged' => NULL,
                 'name' => 'Admin',
                 'email' => 'dirajadanu@gmail.com',
                 'phone' => '6289524863306',
@@ -36,7 +34,6 @@ class UserSeeder extends Seeder
             ],
             // Akun Dana
             [
-                'name_engaged' => 'Dana',
                 'name' => 'Client',
                 'email' => 'client@gmail.com',
                 'phone' => '628975363100',
@@ -46,7 +43,6 @@ class UserSeeder extends Seeder
             ],
             // Akun Danu
             [
-                'name_engaged' => 'Danu',
                 'name' => 'Client2',
                 'email' => 'client2@gmail.com',
                 'phone' => '6289524863306',

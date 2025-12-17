@@ -7,6 +7,7 @@ use App\Models\FolderModel; // Asumsi Anda punya FolderModel
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use ZipArchive;
 
 class PhotoController extends Controller
 {
@@ -68,7 +69,8 @@ class PhotoController extends Controller
     {
         $request->validate([
             'folder_id' => ['required', 'exists:folder,id'],
-            'photo_file.*' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:5120'],
+            'photo_file' => ['required'],
+            'photo_file.*' => ['image', 'mimes:jpeg,png,jpg,gif,svg', 'max:5120'],
         ]);
 
         try {
@@ -77,17 +79,24 @@ class PhotoController extends Controller
                 $path = $file->store('photos', 'public');
 
                 PhotoModel::create([
-                    'folder_id' => $request->folder_id,
-                    'file_path' => $path,
+                    'folder_id'  => $request->folder_id,
+                    'file_path'  => $path,
+                    'file_name'  => basename($path),
+                    'mime_type'  => $file->getClientMimeType(),
+                    'size'       => $file->getSize(),
                 ]);
             }
 
-            return redirect()->route('manage.photo.index')
+            return redirect()
+                ->route('manage.photo.index')
                 ->with('success', 'Semua foto berhasil diunggah.');
         } catch (\Exception $e) {
-            return back()->withInput()->with('error', 'Gagal menyimpan foto: ' . $e->getMessage());
+            return back()
+                ->withInput()
+                ->with('error', 'Gagal menyimpan foto: ' . $e->getMessage());
         }
     }
+
 
 
 

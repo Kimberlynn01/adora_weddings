@@ -6,6 +6,7 @@ use App\Models\FolderModel;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\Rule;
 
 class FolderController extends Controller
@@ -30,11 +31,16 @@ class FolderController extends Controller
             'visibility' => 'required|in:public,private',
         ]);
 
+        $startDate = Date::now();
+        $endDate = $startDate->copy()->addWeeks(2);
+
         FolderModel::create([
             'user_id' => Auth::id(),
             'client_id' => $request->client_id,
             'name' => $request->name,
             'visibility' => $request->visibility,
+            'date_event' => $startDate,
+            'date_event_end' => $endDate,
         ]);
 
         return redirect()->route('manage.folder.index')->with('success', 'Folder berhasil dibuat.');

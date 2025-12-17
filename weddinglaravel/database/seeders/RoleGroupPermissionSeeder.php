@@ -58,6 +58,18 @@ class RoleGroupPermissionSeeder extends Seeder
                 'role_group_id' => 2,
                 'role_permission_id' => 11,
             ],
+            [
+                'role_group_id' => 1,
+                'role_permission_id' => 12,
+            ],
+            [
+                'role_group_id' => 2,
+                'role_permission_id' => 13,
+            ],
+            [
+                'role_group_id' => 1,
+                'role_permission_id' => 14,
+            ],
         ];
 
         DB::table('role_group_permission')->insert($post);

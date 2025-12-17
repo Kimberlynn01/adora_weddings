@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 class LinkModel extends Model
 {
     use HasFactory, SoftDeletes;
@@ -28,10 +29,14 @@ class LinkModel extends Model
             }
         });
 
-       static::created(function ($model) {
+        static::created(function ($model) {
             $fullUrl = url('/url/' . $model->slug);
-            $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+
+            $qrSvg = QrCode::format('svg')
                 ->size(300)
+                ->style('dot')
+                ->eye('square')
+                ->color(40, 50, 80)
                 ->generate($fullUrl);
             $filename = 'qr_' . $model->id . '_' . time() . '.svg';
             $path = public_path('qr/' . $filename);
@@ -51,8 +56,11 @@ class LinkModel extends Model
 
             $fullUrl = url('/url/' . $model->slug);
 
-            $qrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+            $qrSvg = QrCode::format('svg')
                 ->size(300)
+                ->style('dot')
+                ->eye('square')
+                ->color(40, 50, 80)
                 ->generate($fullUrl);
 
             $filename = 'qr_' . $model->id . '_' . time() . '.svg';

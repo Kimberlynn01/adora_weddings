@@ -43,6 +43,27 @@
                                         </div>
                                     </div>
 
+                                    {{-- Date Event --}}
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="date_event">Event Date</label>
+                                            <input type="text" id="date_event" name="date_event" class="form-control"
+                                                autocomplete="off">
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-md-12 col-12 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="send_wa" value="1"
+                                                id="send_wa">
+
+                                            <label class="form-check-label" for="send_wa">
+                                                Kirim QR Ke Whatsapp
+                                            </label>
+                                        </div>
+                                    </div>
+
                                     {{-- Submit --}}
                                     <div class="col-12 d-flex justify-content-end">
                                         <button type="submit" class="btn btn-primary me-1 mb-1">Save</button>
@@ -60,3 +81,25 @@
         </div>
     </section>
 @endsection
+
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+@endpush
+
+
+@push('scripts')
+    {{-- Daterangepicker JS --}}
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+    <script>
+        $(function() {
+            $('#date_event').daterangepicker({
+                autoApply: true,
+                locale: {
+                    format: 'DD MMM YYYY'
+                }
+            });
+        });
+    </script>
+@endpush

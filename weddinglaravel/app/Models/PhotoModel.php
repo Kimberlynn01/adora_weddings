@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class PhotoModel extends Model
 {
@@ -13,6 +14,13 @@ class PhotoModel extends Model
 
     protected $table = 'photo';
     protected $guarded = [];
+
+    protected static function booted()
+    {
+        static::creating(function ($photo) {
+            $photo->public_code = Str::random(10);
+        });
+    }
 
     public function folder()
     {

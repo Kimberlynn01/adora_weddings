@@ -1,7 +1,7 @@
 @extends('dashboard.layouts.app')
 
-@section('title', 'URL Manage')
-@section('name_header', 'URL Manage')
+@section('title', 'QR Manage')
+@section('name_header', 'QR Manage')
 
 @section('content')
 

@@ -12,7 +12,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('wa:send-reminder')->dailyAt('00:00');
+        $schedule->command('gallery:send-reminder')->dailyAt('00.00');
+        $schedule->command('folder:delete-expired-trial')->everyMinute();
     }
 
     /**

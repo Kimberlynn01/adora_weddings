@@ -53,7 +53,7 @@
                                 <div class="row">
 
                                     {{-- Folder --}}
-                                    <div class="col-md-6 col-12">
+                                    <div class="col-md-12 col-12">
                                         <div class="form-group">
                                             <label for="folder-id-column">Pilih Folder Tujuan</label>
                                             <select name="folder_id" id="folder-id-column"
@@ -113,40 +113,41 @@
     <script>
         Dropzone.autoDiscover = false;
 
-        // Init Dropzone
         var dz = new Dropzone("#photo-dropzone", {
-            url: "#", // Tidak dipakai
+            url: "#",
             autoProcessQueue: false,
             uploadMultiple: true,
             parallelUploads: 20,
             maxFiles: 20,
-            maxFilesize: 5, // MB
+            maxFilesize: 5,
             acceptedFiles: ".jpeg,.jpg,.png,.gif,.svg",
             addRemoveLinks: true,
             dictDefaultMessage: "Seret & jatuhkan foto di sini atau klik untuk memilih",
             dictRemoveFile: "Hapus",
         });
 
-        // Submit form override
         document.getElementById('create-photo-form').addEventListener('submit', function(e) {
             e.preventDefault();
 
             let form = this;
 
-            // Loop semua file Dropzone
-            dz.files.forEach(file => {
+            dz.getAcceptedFiles().forEach(file => {
 
-                // Create hidden input for each file
                 let dataTransfer = new DataTransfer();
                 dataTransfer.items.add(file);
 
-                let fileInput = document.createElement('input');
-                fileInput.type = 'file';
-                fileInput.name = 'photo_file[]';
-                fileInput.files = dataTransfer.files;
+                let input = document.createElement('input');
+                input.type = 'file';
+                input.name = 'photo_file[]';
+                input.files = dataTransfer.files;
 
-                form.appendChild(fileInput);
+                form.appendChild(input);
             });
+
+            if (dz.getAcceptedFiles().length === 0) {
+                alert('Silakan pilih minimal 1 foto');
+                return;
+            }
 
             form.submit();
         });

@@ -104,6 +104,23 @@
 
 <body>
 
+    <div class="container mt-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-1">Gallery reminder</h5>
+                    <p class="text-muted mb-0">
+                        Kami akan mengirimkan link galeri ke WhatsApp Anda
+                    </p>
+                </div>
+
+                <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#guestWhatsappModal">
+                    Ya, kirimkan
+                </button>
+            </div>
+        </div>
+    </div>
+
     @if (isset($photos) && count($photos) > 0)
         <div class="gallery-container">
             @foreach ($photos as $photo)
@@ -206,6 +223,39 @@
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="guestWhatsappModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="POST" action="{{ route('guest.store', $link->folder->id) }}">
+                @csrf
+
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Gallery reminder</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p class="text-muted">
+                            Kami akan mengirimkan pengingat link galeri melalui WhatsApp.
+                        </p>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nomor WhatsApp</label>
+                            <input type="tel" name="number" class="form-control"
+                                placeholder="Contoh: 628123456789" required>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-warning px-4">
+                            Simpan
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 

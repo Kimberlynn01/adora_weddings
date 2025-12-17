@@ -14,15 +14,23 @@ use App\Http\Controllers\API\URLController as ApiURLController;
 use App\Http\Controllers\API\UsersController as ApiUserController;
 use App\Http\Controllers\ChatBotController;
 use App\Http\Controllers\API\ChatBotController as ApiChatBotController;
+use App\Http\Controllers\API\VideoController as ApiVideoController;
+use App\Http\Controllers\Client\Event\EventController;
+use App\Http\Controllers\Client\Event\ShareController;
 use App\Http\Controllers\Client\FolderController as ClientFolderController;
 use App\Http\Controllers\Client\PhotoController as ClientPhotoController;
 use App\Http\Controllers\Client\QrCodeController;
+use App\Http\Controllers\Client\SettingChatBotController;
+use App\Http\Controllers\Client\WhatsappController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ConnectController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProvidePhotoController;
 use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\UsersController;
+use App\Http\Controllers\VideoController;
+use App\Http\Controllers\EventGuestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,11 +45,13 @@ use App\Http\Controllers\UsersController;
 
 // Tampilan Gambar
 Route::get('/url/{slug}', [ProvidePhotoController::class, 'index'])->name('provide.photo');
+Route::post('/gallery/{folder}/guest', [EventGuestController::class, 'store'])->name('guest.store');
 
 
 Route::get('/', function () {
     return view('layout.welcome');
 });
+
 
 
 // Guest
@@ -63,11 +73,18 @@ Route::middleware(['auth'])->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard',[DashboardController::class, 'index'])->name('dashboard');
 
     // Whatsapp
     Route::prefix('connect')->name('connect.')->group(function() {
         Route::get('/',[ConnectController::class, 'index'])->name('index');
+    });
+
+
+    // Profile
+    Route::prefix('/profile')->name('profile.')->group(function() {
+        Route::get('/{profile}', [ProfileController::class, 'index'])->name('index');
+        Route::put('/update/{profile}', [ProfileController::class, 'update'])->name('update');
+        Route::put('/password/{profile}', [ProfileController::class, 'password'])->name('password');
     });
 
 });
@@ -75,16 +92,16 @@ Route::middleware(['auth'])->group(function () {
 
 // Middleware Admin
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth'])->group(function () {
 
+    Route::get('/dashboard',[DashboardController::class, 'index'])->middleware(['permission:dashboard'])->name('dashboard');
 
     // Manage
-
     Route::prefix('manage')->name('manage.')->group(function () {
 
 
         // Management Gallery
-        Route::prefix('gallery')->name('gallery.')->group(function () {
+        Route::prefix('gallery')->middleware(['permission:manage_gallery'])->name('gallery.')->group(function () {
             Route::get('/', [GalleryController::class, 'index'])->name('index');
             Route::get('/data', [ApiGalleryController::class, 'data'])->name('data');
             Route::get('/create', [GalleryController::class, 'create'])->name('create');
@@ -95,7 +112,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         });
 
         // Folder
-        Route::prefix('folder')->name('folder.')->group(function () {
+        Route::prefix('folder')->middleware(['permission:manage_folder'])->name('folder.')->group(function () {
             Route::get('/', [FolderController::class, 'index'])->name('index');
             Route::get('/data', [ApiFolderController::class, 'data'])->name('data');
             Route::get('/create', [FolderController::class, 'create'])->name('create');
@@ -106,8 +123,19 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         });
 
 
+        // Video
+        Route::prefix('video')->middleware(['permission:manage_video'])->name('video.')->group(function () {
+            Route::get('/', [VideoController::class, 'index'])->name('index');
+            Route::get('/data', [ApiVideoController::class, 'data'])->name('data');
+            Route::get('/create', [VideoController::class, 'create'])->name('create');
+            Route::post('/store', [VideoController::class, 'store'])->name('store');
+            Route::get('/edit/{photo}', [VideoController::class, 'edit'])->name('edit');
+            Route::put('/{photo}', [VideoController::class, 'update'])->name('update');
+            Route::delete('/destroy/{photo}', [VideoController::class, 'destroy'])->name('destroy');
+        });
+
         // Foto
-        Route::prefix('photo')->name('photo.')->group(function () {
+        Route::prefix('photo')->middleware(['permission:manage_photo'])->name('photo.')->group(function () {
             Route::get('/', [PhotoController::class, 'index'])->name('index');
             Route::get('/downloadAll', [PhotoController::class, 'download'])->name('download');
             Route::get('/data', [ApiPhotoController::class, 'data'])->name('data');
@@ -120,7 +148,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         });
 
         // URL Manage
-        Route::prefix('url')->name('url.')->group(function() {
+        Route::prefix('url')->middleware(['permission:manage_url'])->name('url.')->group(function() {
             Route::get('/', [URLController::class, 'index'])->name('index');
             Route::get('/data', [ApiURLController::class, 'data'])->name('data');
             Route::get('/create', [URLController::class, 'create'])->name('create');
@@ -130,7 +158,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 
         // Users Manage
-        Route::prefix('users')->name('users.')->group(function() {
+        Route::prefix('users')->middleware(['permission:manage_users'])->name('users.')->group(function() {
             Route::get('/', [UsersController::class, 'index'])->name('index');
             Route::get('/create', [UsersController::class, 'create'])->name('create');
             Route::get('/data', [ApiUserController::class, 'data'])->name('data');
@@ -142,7 +170,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         });
 
         // Roles Manage
-        Route::prefix('roles')->name('roles.')->group(function() {
+        Route::prefix('roles')->middleware(['permission:manage_roles'])->name('roles.')->group(function() {
             Route::get('/', [RolePermissionController::class, 'index'])->name('index');
             Route::get('/management', [RolePermissionController::class, 'managementIndex'])->name('group.edit');
             Route::get('/assignment', [RolePermissionController::class, 'assignmentIndex'])->name('assign.edit');
@@ -154,7 +182,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         });
 
         // Chat Bot Manage
-        Route::prefix('chatbot')->name('chatbot.')->group(function() {
+        Route::prefix('chatbot')->middleware(['permission:manage_chatbot'])->name('chatbot.')->group(function() {
             Route::get('/', [ChatBotController::class, 'index'])->name('index');
             Route::get('/data', [ApiChatBotController::class, 'data'])->name('data');
             Route::get('/create', [ChatBotController::class, 'create'])->name('create');
@@ -175,31 +203,34 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 // Middleware Client
 
-Route::middleware(['auth' , 'role:client'])->group(function () {
+Route::middleware(['auth'])->group(function () {
+
 
     // Create Foto
-    Route::prefix('/photo')->name('photo.')->group(function () {
+    Route::prefix('/photo')->middleware([ 'auth','permission:upload_photo'])->name('photo.')->group(function () {
         Route::get('/', [ClientPhotoController::class, 'index'])->name("index");
+        Route::get('/data', [ClientPhotoController::class, 'data'])->name("data");
         Route::get('/create', [ClientPhotoController::class, 'create'])->name("create");
         Route::post('/store', [ClientPhotoController::class, 'store'])->name("store");
         Route::get('/edit/{photo}', [ClientPhotoController::class, 'edit'])->name("edit");
         Route::put('/{photo}', [ClientPhotoController::class, 'update'])->name("update");
         Route::delete('/destroy/{photo}', [ClientPhotoController::class, 'destroy'])->name("destroy");
+            Route::get('/folder/{id}', [ClientPhotoController::class, 'showFolder'])->name('folder');
     });
 
     // Manage QR Code
-    Route::prefix('/qrcode')->name('qrcode.')->group(function () {
+    Route::prefix('/qrcode')->middleware(['permission:manage_qr_code'])->name('qrcode.')->group(function () {
         Route::get('/', [QrCodeController::class, 'index'])->name("index");
         Route::get('/data', [QrCodeController::class, 'data'])->name("data");
         Route::get('/create', [QrCodeController::class, 'create'])->name("create");
         Route::post('/store', [QrCodeController::class, 'store'])->name("store");
-        Route::get('/edit/{photo}', [QrCodeController::class, 'edit'])->name("edit");
-        Route::put('/{photo}', [QrCodeController::class, 'update'])->name("update");
-        Route::delete('/destroy/{photo}', [QrCodeController::class, 'destroy'])->name("destroy");
+        Route::get('/edit/{qrcode}', [QrCodeController::class, 'edit'])->name("edit");
+        Route::put('/{qrcode}', [QrCodeController::class, 'update'])->name("update");
+        Route::delete('/destroy/{qrcode}', [QrCodeController::class, 'destroy'])->name("destroy");
     });
 
     // Manage Folder
-    Route::prefix('/folder/client')->name('folder.client.')->group(function () {
+    Route::prefix('/folder/client')->middleware(['permission:create_folder'])->name('folder.client.')->group(function () {
         Route::get('/', [ClientFolderController::class, 'index'])->name("index");
         Route::get('/data', [ClientFolderController::class, 'data'])->name("data");
         Route::get('/create', [ClientFolderController::class, 'create'])->name("create");
@@ -209,15 +240,34 @@ Route::middleware(['auth' , 'role:client'])->group(function () {
         Route::delete('/destroy/{photo}', [ClientFolderController::class, 'destroy'])->name("destroy");
     });
 
-
-    // Manage Folder
-    Route::prefix('/folder/client')->name('folder.client.')->group(function () {
-        Route::get('/', [ClientFolderController::class, 'index'])->name("index");
-        Route::get('/data', [ClientFolderController::class, 'data'])->name("data");
-        Route::get('/create', [ClientFolderController::class, 'create'])->name("create");
-        Route::post('/store', [ClientFolderController::class, 'store'])->name("store");
-        Route::get('/edit/{photo}', [ClientFolderController::class, 'edit'])->name("edit");
-        Route::put('/{photo}', [ClientFolderController::class, 'update'])->name("update");
-        Route::delete('/destroy/{photo}', [ClientFolderController::class, 'destroy'])->name("destroy");
+    // Setting ChatBot Client
+    Route::prefix('chatbot')->middleware(['permission:setting_chatbot'])->name('chatbot.')->group(function() {
+            Route::get('/', [SettingChatBotController::class, 'index'])->name('index');
+            Route::get('/data', [SettingChatBotController::class, 'data'])->name('data');
+            Route::get('/edit/{chatbot}', [SettingChatBotController::class, 'edit'])->name('edit');
+            Route::put('/{chatbot}', [SettingChatBotController::class, 'update'])->name('update');
     });
+
+
+    // Home
+    Route::prefix('/home')->middleware(['permission:dashboard_client', 'permission:manage_qr_code', 'permission:create_folder', 'permission:upload_photo'])->name('home.')->group(function() {
+        Route::get('/',[DashboardController::class, 'index'])->name('index');
+        Route::get('/{folder:public_code}',[EventController::class, 'show'])->name('show');
+        Route::post('/thumbnail/{folder}', [EventController::class, 'thumbnail'])->name('thumbnail');
+        Route::put('/thumbnail/{folder:public_code}', [EventController::class, 'update'])->name('update');
+        Route::get('/event/{folder:public_code}/download', [EventController::class, 'download'])->name('download');
+
+
+        // Share Menu
+        Route::get('/{folder:public_code}/share', [ShareController::class, 'index'])->name('share');
+        Route::post('/{folder:public_code}/share/generate-qr', [ShareController::class, 'generateqr'])->name('generate');
+        Route::post('/{folder:public_code}/remind',[ShareController::class, 'remind'])->name('remind');
+
+        // Toggle Whatsapp Bot
+        Route::post('/whatsapp/{user}/toggle', [WhatsappController::class, 'toggle'])->name('togglewa');
+
+    });
+
+
 });
+

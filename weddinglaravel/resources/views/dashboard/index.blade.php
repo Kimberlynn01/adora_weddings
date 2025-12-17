@@ -1,7 +1,7 @@
 @extends('dashboard.layouts.app')
 
 @section('title', 'Dashboard')
-@section('name_header', 'Dashboard Utama')
+@section('name_header', 'Dashboard')
 
 @section('content')
 
@@ -109,7 +109,9 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="3" class="text-center text-muted">Tidak ada data klien baru.</td>
+                                        <td colspan="3" class="text-center text-muted">Tidak ada data klien
+                                            baru.
+                                        </td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -141,12 +143,12 @@
                                     <tr>
                                         <td>{{ $folder->name }}</td>
                                         <td>{{ $folder->client->name ?? 'N/A' }}</td>
-                                        {{-- PERBAIKAN ERROR Call to a member function diffForHumans() on null --}}
                                         <td>{{ $folder->created_at?->diffForHumans() ?? 'N/A' }}</td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="3" class="text-center text-muted">Tidak ada data folder baru.</td>
+                                        <td colspan="3" class="text-center text-muted">Tidak ada data folder
+                                            baru.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -177,6 +179,5 @@
             </div>
         </div>
     </div>
-
 
 @endsection

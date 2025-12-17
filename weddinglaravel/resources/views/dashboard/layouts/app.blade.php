@@ -24,10 +24,8 @@
         display: flex;
         flex-direction: column;
         min-height: 100vh;
-        /* Pastikan mengambil tinggi viewport penuh */
     }
 
-    /* Konten utama (Main content) harus meregang */
     #main {
         display: flex;
         flex-direction: column;
@@ -36,27 +34,76 @@
 
     .page-content {
         flex-grow: 1;
-        /* Biarkan konten utama mengambil semua ruang yang tersedia */
     }
 
-    /* Fixed Footer di bagian bawah viewport */
     .fixed-bottom-footer {
         position: fixed;
         bottom: 0;
         width: 100%;
         z-index: 1030;
-        /* Pastikan di atas konten lain */
         background-color: var(--bs-light);
-        /* Sesuaikan background agar tidak transparan */
         padding: 10px;
-        /* Tambahkan padding agar tidak terlalu mepet */
         box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-        /* Tambahkan shadow ringan */
+    }
+
+    #toast-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        left: auto;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .custom-toast {
+        min-width: 260px;
+        background: #fff;
+        border-radius: 10px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .15);
+        animation: fadeUp .3s ease;
+        pointer-events: auto;
+    }
+
+    .custom-toast.success {
+        border-left: 4px solid #435ebf;
+    }
+
+    .custom-toast.error {
+        border-left: 4px solid #ef4444;
+    }
+
+    .custom-toast.warning {
+        border-left: 4px solid #f59e0b;
+    }
+
+    .custom-toast.hide {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all .4s ease;
+    }
+
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 </style>
 
 <body>
-    <div id="app">
+    <div id="app" class="bg-white">
         {{-- Sidebar --}}
         @include('dashboard.layouts.partials.sidebar')
         {{-- Content Main --}}
@@ -68,66 +115,87 @@
                 </a>
             </header>
 
+
+
             <div class="page-heading">
-                <h3>@yield('name_header')</h3>
-
-                <nav aria-label="breadcrumb" class="breadcrumb-header">
-                    <ol class="breadcrumb">
-                        {{-- Logika: Jika halaman aktif adalah 'Dashboard', tampilkan hanya satu item. --}}
-                        @if (Request::is('dashboard') || Request::is('dashboard/'))
-                            <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-                        @else
-                            {{-- 1. Link Dasar (Dashboard) --}}
-                            <li class="breadcrumb-item"><a href="{{ url('/dashboard') }}">Dashboard</a></li>
-
-                            {{-- 2. Item Perantara (Berdasarkan data yang dikirim dari controller/view) --}}
-                            @if (isset($breadcrumbs) && is_array($breadcrumbs))
-                                @foreach ($breadcrumbs as $breadcrumb)
-                                    <li class="breadcrumb-item">
-                                        {{-- Cek apakah ada link yang disediakan --}}
-                                        @if (isset($breadcrumb['link']))
-                                            <a href="{{ $breadcrumb['link'] }}">{{ $breadcrumb['name'] }}</a>
-                                        @else
-                                            {{ $breadcrumb['name'] }}
-                                        @endif
-                                    </li>
-                                @endforeach
-                            @endif
-
-                            {{-- 3. Item Aktif (Selalu menggunakan nama halaman saat ini) --}}
-                            <li class="breadcrumb-item active" aria-current="page">
-                                @yield('name_header', 'Page')
-                            </li>
-                        @endif
-                    </ol>
-                </nav>
+                @if (Auth::check() && Auth::user()->hasPermissionTo('dashboard'))
+                    @include('dashboard.layouts.partials.breadcrumb')
+                @endif
             </div>
             <div class="page-content">
                 @yield('content')
             </div>
 
-            <footer class="">
-                <div class="footer clearfix mb-0 text-muted">
-                    <div class="float-start">
-                        <p>2021 &copy; Mazer</p>
-                    </div>
-                    <div class="float-end">
-                        <p>Crafted with <span class="text-danger"><i class="bi bi-heart"></i></span> by <a
-                                href="http://ahmadsaugi.com">A. Saugi</a></p>
-                    </div>
-                </div>
-            </footer>
         </div>
     </div>
+
+    <div id="toast-container"></div>
+
 
     <script src="{{ asset('assets/vendors/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/vendors/apexcharts/apexcharts.js') }}"></script>
     <script src="{{ asset('assets/js/pages/dashboard.js') }}"></script>
     <script src="{{ asset('assets/js/main.js') }}"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        window.showToast = function(message, type = 'success', duration = 5000) {
+
+            const container = document.getElementById('toast-container');
+
+            const icons = {
+                success: 'bi-check-circle-fill',
+                error: 'bi-x-circle-fill',
+                warning: 'bi-exclamation-triangle-fill'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `custom-toast ${type}`;
+            toast.innerHTML = `
+                <i class="bi ${icons[type] || icons.success}"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 400);
+            }, duration);
+        };
+    </script>
+
+
 
     @stack('scripts')
+
+    <script>
+        function logoutConfirm(event) {
+            event.preventDefault();
+
+            Swal.fire({
+                title: 'Keluar dari sistem?',
+                text: "Apakah kamu yakin ingin logout?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Logout',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('logout-form').submit();
+                }
+            });
+        }
+    </script>
+    <script>
+        window.addEventListener('beforeunload', () => {
+            console.log('PAGE RELOAD / DOM RESET');
+        });
+    </script>
 
 </body>
 

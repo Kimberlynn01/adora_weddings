@@ -23,6 +23,7 @@
                             <form class="form" id="create-folder-form" method="POST"
                                 action="{{ route('manage.folder.store') }}">
                                 @csrf
+
                                 <div class="row">
 
                                     <div class="col-md-6 col-12">
@@ -35,9 +36,9 @@
                                                     Pilih Client</option>
                                                 @foreach ($clients as $client)
                                                     <option value="{{ $client->id }}"
-                                                        data-name-engaged="{{ $client->name_engaged }}"
+                                                        data-name-engaged="{{ $client->name }}"
                                                         {{ old('client_id') == $client->id ? 'selected' : '' }}>
-                                                        {{ $client->name_engaged }} ({{ $client->email }})
+                                                        {{ $client->name }} ({{ $client->email }})
                                                     </option>
                                                 @endforeach
                                             </select>

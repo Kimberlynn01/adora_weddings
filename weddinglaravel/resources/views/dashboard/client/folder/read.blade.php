@@ -1,7 +1,7 @@
 @extends('dashboard.layouts.app')
 
-@section('title', 'My Folders')
-@section('name_header', 'My Folders')
+@section('title', 'Folder Manage')
+@section('name_header', 'Folder Manage')
 
 @section('content')
 

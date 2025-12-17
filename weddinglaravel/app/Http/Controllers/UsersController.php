@@ -26,6 +26,7 @@ class UsersController extends Controller
             "name"           => "required|string|max:255",
             "email"          => "required|email|unique:users,email",
             "password"       => "required|min:6",
+            'phone'          => "required",
             "role_group_id"  => "required|exists:role_group,id",
         ]);
 
@@ -33,6 +34,7 @@ class UsersController extends Controller
             "name"           => $request->name,
             "email"          => $request->email,
             "password"       => Hash::make($request->password),
+            "phone"          => "62" .$request->phone,
             "role_group_id"  => $request->role_group_id,
         ]);
 

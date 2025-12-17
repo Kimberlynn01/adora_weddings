@@ -53,6 +53,20 @@
                                         </div>
                                     </div>
 
+
+                                    <!-- Nomor -->
+                                    <div class="col-md-6 col-12">
+                                        <div class="form-group">
+                                            <label>Nomor Telpon</label>
+                                            <input placeholder="62" type="number" name="phone"
+                                                class="form-control @error('phone') is-invalid @enderror"
+                                                value="{{ old('phone') }}" required>
+                                            @error('phone')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
                                     <!-- Role Group (Normal Select) -->
                                     <div class="col-md-6 col-12">
                                         <div class="form-group">

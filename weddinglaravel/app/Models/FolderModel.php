@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class FolderModel extends Model
 {
@@ -12,6 +13,13 @@ class FolderModel extends Model
 
     protected $table = 'folder';
     protected $guarded = [];
+
+    protected static function booted()
+    {
+        static::creating(function ($folder) {
+            $folder->public_code = Str::random(4);
+        });
+    }
 
 
 
@@ -31,9 +39,14 @@ class FolderModel extends Model
         return $this->hasMany(PhotoModel::class, 'folder_id', 'id');
     }
 
+    public function videos()
+    {
+        return $this->hasMany(VideoModel::class, 'folder_id', 'id');
+    }
+
     public function links()
     {
-        return $this->hasMany(LinkModel::class, 'folder_id', 'id');
+        return $this->hasOne(LinkModel::class, 'folder_id', 'id');
     }
 
 

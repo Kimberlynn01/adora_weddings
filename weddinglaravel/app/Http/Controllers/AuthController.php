@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -22,7 +23,11 @@ class AuthController extends Controller
         if (auth()->attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/dashboard');
+            if (Auth::check() && (Auth::user()->hasPermissionTo('dashboard'))) {
+                return redirect()->intended('/dashboard');
+            }else {
+                return redirect()->intended('/home');
+            }
         }
 
         return back()->withErrors([

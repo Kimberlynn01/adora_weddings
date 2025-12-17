@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name_engaged')->nullable();
             $table->string('name');
             $table->string('phone')->nullable();
             $table->string('email')->unique();
@@ -21,6 +20,7 @@ return new class extends Migration
             $table->string('password');
             $table->string('profile_photo_path', 2048)->nullable();
             $table->foreignId('role_group_id')->nullable()->constrained('role_group')->onDelete('set null');
+            $table->boolean('chatbot_status')->default(0);
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();

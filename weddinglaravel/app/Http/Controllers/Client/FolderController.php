@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\FolderModel;
+use App\Models\LinkModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -84,21 +87,32 @@ class FolderController extends Controller
         return view('dashboard.client.folder.create', compact('folderName'));
     }
 
-    public function store(Request $request)
+    public function store()
     {
-        $request->validate([
-            'name'       => 'required|string|max:255',
-            'visibility' => 'required|in:public,private',
-        ]);
 
-        FolderModel::create([
+        $user = Auth::user();
+
+        $startDate = Date::now();
+        $endDate = $startDate->copy()->addWeeks(2);
+
+        $folder =  FolderModel::create([
             'user_id'    => Auth::id(),
             'client_id'    => Auth::id(),
-            'name'       => $request->name,
-            'visibility' => $request->visibility,
+            'name'       => 'Demo Event',
+            'visibility' => 'public',
+            'date_event' => $startDate,
+            'date_event_end' => $endDate,
+            'is_trial' => 1,
         ]);
 
-        return redirect()->route('folder.client.index')->with('success', 'Folder berhasil dibuat.');
+        LinkModel::create([
+        'folder_id' => $folder->id,
+        'user_id'   => $user->id,
+        'client_id' => $user->id,
+        'send_wa'   => 0,
+        ]);
+
+        return redirect()->route('home.index')->with('success', 'Folder berhasil dibuat.');
     }
 
     public function edit($id)

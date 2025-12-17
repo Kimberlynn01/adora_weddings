@@ -32,7 +32,7 @@
                     STATUS_BADGE.classList.remove('bg-secondary');
                     STATUS_BADGE.classList.add('bg-success');
                     STATUS_BADGE.textContent = 'Connected';
-                    QR_IMG.src = "{{ asset('asset/img/404.jpeg') }}"; // gambar jika sudah connect
+                    QR_IMG.src = "{{ asset('asset/img/404.jpeg') }}";
                 } else {
                     STATUS_BADGE.classList.remove('bg-success');
                     STATUS_BADGE.classList.add('bg-secondary');
@@ -42,7 +42,7 @@
 
             async function fetchQRAndStatus() {
                 try {
-                    const res = await fetch(`http://localhost:3000/qr?user_id=${USER_ID}`);
+                    const res = await fetch(`https://botadorawedding.test/qr?user_id=${USER_ID}`);
                     const data = await res.json();
                     if (data.qr) QR_IMG.src = data.qr;
                     updateStatus(data.status);

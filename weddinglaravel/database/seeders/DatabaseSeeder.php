@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             RoleGroupPermissionSeeder::class,
             UserSeeder::class,
             ChatBotSeeder::class,
+            FolderPackageSeeder::class,
         ]);
     }
 }

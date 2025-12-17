@@ -20,6 +20,8 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name_engaged',
+        'profile_photo_path',
+        'chatbot_status',
         'name',
         'email',
         'password',
@@ -79,5 +81,43 @@ class User extends Authenticatable
         return $this->roleGroup->permissions()->where('slug', $permissionName)->exists();
     }
 
+
+    public function folderpackage()
+    {
+        return $this->hasMany(FolderPackageModel::class, 'user_id', 'id');
+    }
+
+// $code = DiscountCode::where('code', $request->code)
+//     ->where('is_active', true)
+//     ->where(function ($q) {
+//         $q->whereNull('start_at')->orWhere('start_at', '<=', now());
+//     })
+//     ->where(function ($q) {
+//         $q->whereNull('end_at')->orWhere('end_at', '>=', now());
+//     })
+//     ->firstOrFail();
+// // hak user
+// $userPromo = UserDiscountCode::where('user_id', auth()->id())
+//     ->where('discount_code_id', $code->id)
+//     ->whereNull('used_at')
+//     ->firstOrFail();
+// // hitung diskon
+// $originalPrice = $package->price;
+
+// $discount = $code->type === 'percent'
+//     ? ($originalPrice * $code->value / 100)
+//     : $code->value;
+
+// $finalPrice = max(0, $originalPrice - $discount);
+// // simpan ke database
+// FolderPackage::create([
+//     'user_id' => auth()->id(),
+//     'folder_id' => $folder->id,
+//     'package_id' => $package->id,
+//     'discount_code_id' => $code->id,
+//     'original_price' => $originalPrice,
+//     'discount_amount' => $discount,
+//     'final_price' => $finalPrice,
+// ]);
 
 }
